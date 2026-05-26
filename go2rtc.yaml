@@ -1,0 +1,31 @@
+# go2rtc configuration
+# See https://github.com/AlexxIT/go2rtc for full documentation
+
+api:
+  listen: ":1984"
+  origin: "*"
+
+# RTSP server
+rtsp:
+  listen: ":8554"
+
+# WebRTC configuration
+webrtc:
+  listen: ":8555"
+  candidates:
+    - "stun:stun.l.google.com:19302"
+
+# Recording module configuration
+record:
+  dir: "./videos"
+  segment: 3600
+
+# Frame export for AI Engine
+frames:
+  enabled: true
+  max_clients: 8
+
+# Stream definitions (add your cameras here)
+streams:
+  # Example:
+  # camera_1: rtsp://admin:password@192.168.1.100:554/stream1
