@@ -7,17 +7,9 @@ import (
 
 	"github.com/AlexxIT/go2rtc/internal/app"
 	"github.com/AlexxIT/go2rtc/internal/streams"
+	"github.com/AlexxIT/go2rtc/pkg/core"
 	"github.com/AlexxIT/go2rtc/pkg/shell"
 )
-
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
 
 func Init() {
 	var cfg struct {
@@ -35,7 +27,7 @@ func Init() {
 	streams.RedirectFunc("echo", func(url string) (string, error) {
 		args := shell.QuoteSplit(url[5:])
 
-		if allowPaths != nil && !contains(allowPaths, args[0]) {
+		if allowPaths != nil && !core.Contains(allowPaths, args[0]) {
 			return "", errors.New("echo: bin not in allow_paths: " + args[0])
 		}
 

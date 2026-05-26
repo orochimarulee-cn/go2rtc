@@ -14,17 +14,9 @@ import (
 	"time"
 
 	"github.com/AlexxIT/go2rtc/internal/app"
+	"github.com/AlexxIT/go2rtc/pkg/core"
 	"github.com/rs/zerolog"
 )
-
-func contains(slice []string, item string) bool {
-	for _, s := range slice {
-		if s == item {
-			return true
-		}
-	}
-	return false
-}
 
 func Init() {
 	var cfg struct {
@@ -165,7 +157,7 @@ func HandleFunc(pattern string, handler http.HandlerFunc) {
 	if len(pattern) == 0 || pattern[0] != '/' {
 		pattern = basePath + "/" + pattern
 	}
-	if allowPaths != nil && !contains(allowPaths, pattern) {
+	if allowPaths != nil && !core.Contains(allowPaths, pattern) {
 		log.Trace().Str("path", pattern).Msg("[api] ignore path not in allow_paths")
 		return
 	}
