@@ -68,6 +68,10 @@ func handleList(w http.ResponseWriter, r *http.Request) {
 func handleFiles(w http.ResponseWriter, r *http.Request) {
 	cameraID := r.URL.Query().Get("camera")
 	date := r.URL.Query().Get("date")
+	if !isValidPathComponent(cameraID) || !isValidPathComponent(date) {
+		http.Error(w, "invalid path", http.StatusBadRequest)
+		return
+	}
 	files, err := ListFiles(cameraID, date)
 	if err != nil {
 		api.Error(w, err)
@@ -82,6 +86,10 @@ func handleFiles(w http.ResponseWriter, r *http.Request) {
 
 func handleDates(w http.ResponseWriter, r *http.Request) {
 	cameraID := r.URL.Query().Get("camera")
+	if !isValidPathComponent(cameraID) {
+		http.Error(w, "invalid path", http.StatusBadRequest)
+		return
+	}
 	dates, err := ListDates(cameraID)
 	if err != nil {
 		api.Error(w, err)
@@ -101,6 +109,10 @@ func handleDelete(w http.ResponseWriter, r *http.Request) {
 	cameraID := r.URL.Query().Get("camera")
 	date := r.URL.Query().Get("date")
 	filename := r.URL.Query().Get("file")
+	if !isValidPathComponent(cameraID) || !isValidPathComponent(date) || !isValidPathComponent(filename) {
+		http.Error(w, "invalid path", http.StatusBadRequest)
+		return
+	}
 	if err := DeleteFile(cameraID, date, filename); err != nil {
 		api.Error(w, err)
 		return
@@ -115,5 +127,14 @@ func handlePlay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	filePath := filepath.Join(outputBase, path)
+
+	// Verify path doesn't escape outputBase
+	absBase, _ := filepath.Abs(outputBase)
+	absTarget, _ := filepath.Abs(filePath)
+	if !strings.HasPrefix(absTarget, absBase+string(filepath.Separator)) && absTarget != absBase {
+		http.Error(w, "forbidden", http.StatusForbidden)
+		return
+	}
+
 	http.ServeFile(w, r, filePath)
 }

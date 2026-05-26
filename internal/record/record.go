@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
@@ -39,12 +40,20 @@ func Init(baseDir string) {
 	os.MkdirAll(outputBase, 0755)
 }
 
+// isValidPathComponent checks a path component doesn't contain traversal sequences
+func isValidPathComponent(s string) bool {
+	if s == "" || strings.Contains(s, "..") || strings.Contains(s, "/") || strings.Contains(s, "\\") {
+		return false
+	}
+	return true
+}
+
 func StartRecording(cameraID string, sourceURL string) (*Recording, error) {
 	mu.Lock()
 	defer mu.Unlock()
 
 	if _, ok := recordings[cameraID]; ok {
-		StopRecording(cameraID)
+		stopRecordingLocked(cameraID)
 	}
 
 	now := time.Now()
@@ -88,10 +97,8 @@ func StartRecording(cameraID string, sourceURL string) (*Recording, error) {
 	return r, nil
 }
 
-func StopRecording(cameraID string) error {
-	mu.Lock()
-	defer mu.Unlock()
-
+// stopRecordingLocked stops recording without acquiring mu (caller must hold mu)
+func stopRecordingLocked(cameraID string) error {
 	r, ok := recordings[cameraID]
 	if !ok {
 		return fmt.Errorf("camera %s not recording", cameraID)
@@ -112,6 +119,12 @@ func StopRecording(cameraID string) error {
 	return nil
 }
 
+func StopRecording(cameraID string) error {
+	mu.Lock()
+	defer mu.Unlock()
+	return stopRecordingLocked(cameraID)
+}
+
 func GetRecording(cameraID string) *Recording {
 	mu.Lock()
 	defer mu.Unlock()
@@ -129,6 +142,9 @@ func ListRecordings() []*Recording {
 }
 
 func ListFiles(cameraID string, date string) ([]string, error) {
+	if !isValidPathComponent(cameraID) || !isValidPathComponent(date) {
+		return nil, fmt.Errorf("invalid path component")
+	}
 	dir := filepath.Join(outputBase, cameraID, date)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -144,6 +160,9 @@ func ListFiles(cameraID string, date string) ([]string, error) {
 }
 
 func ListDates(cameraID string) ([]string, error) {
+	if !isValidPathComponent(cameraID) {
+		return nil, fmt.Errorf("invalid path component")
+	}
 	dir := filepath.Join(outputBase, cameraID)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -159,6 +178,9 @@ func ListDates(cameraID string) ([]string, error) {
 }
 
 func DeleteFile(cameraID, date, filename string) error {
+	if !isValidPathComponent(cameraID) || !isValidPathComponent(date) || !isValidPathComponent(filename) {
+		return fmt.Errorf("invalid path component")
+	}
 	path := filepath.Join(outputBase, cameraID, date, filename)
 	return os.Remove(path)
 }
