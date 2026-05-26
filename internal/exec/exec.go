@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/url"
 	"os"
-	"slices"
 	"strings"
 	"sync"
 	"syscall"
@@ -87,7 +86,7 @@ func execHandle(rawURL string) (prod core.Producer, err error) {
 		debug: log.Debug().Enabled(),
 	}
 
-	if allowPaths != nil && !slices.Contains(allowPaths, cmd.Args[0]) {
+	if allowPaths != nil && !core.Contains(allowPaths, cmd.Args[0]) {
 		_ = cmd.Close()
 		return nil, errors.New("exec: bin not in allow_paths: " + cmd.Args[0])
 	}

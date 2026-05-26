@@ -2,7 +2,6 @@ package streams
 
 import (
 	"fmt"
-	"maps"
 	"net/url"
 	"sync"
 
@@ -62,8 +61,16 @@ func DelPreload(name string) error {
 	return fmt.Errorf("streams: preload not found: %s", name)
 }
 
+func cloneMap(m map[string]*Preload) map[string]*Preload {
+	result := make(map[string]*Preload, len(m))
+	for k, v := range m {
+		result[k] = v
+	}
+	return result
+}
+
 func GetPreloads() map[string]*Preload {
 	preloadsMu.Lock()
 	defer preloadsMu.Unlock()
-	return maps.Clone(preloads)
+	return cloneMap(preloads)
 }

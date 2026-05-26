@@ -4,10 +4,18 @@ import (
 	"io"
 	"net/http"
 	"regexp"
-	"slices"
 	"strings"
 	"sync"
 )
+
+func contains(slice []string, item string) bool {
+	for _, s := range slice {
+		if s == item {
+			return true
+		}
+	}
+	return false
+}
 
 func AddSecret(value string) {
 	if value == "" {
@@ -17,7 +25,7 @@ func AddSecret(value string) {
 	secretsMu.Lock()
 	defer secretsMu.Unlock()
 
-	if slices.Contains(secrets, value) {
+	if contains(secrets, value) {
 		return
 	}
 

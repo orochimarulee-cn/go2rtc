@@ -3,8 +3,6 @@ package webrtc
 import (
 	"fmt"
 	"net"
-	"slices"
-
 	"github.com/AlexxIT/go2rtc/pkg/core"
 	"github.com/AlexxIT/go2rtc/pkg/xnet"
 	"github.com/pion/ice/v4"
@@ -33,8 +31,8 @@ func (f *Filters) Network(protocol string) string {
 	if f == nil || f.Networks == nil {
 		return protocol
 	}
-	v4 := slices.Contains(f.Networks, protocol+"4")
-	v6 := slices.Contains(f.Networks, protocol+"6")
+	v4 := core.Contains(f.Networks, protocol+"4")
+	v6 := core.Contains(f.Networks, protocol+"6")
 	if v4 && v6 {
 		return protocol
 	} else if v4 {
@@ -85,7 +83,7 @@ func (f *Filters) IncludeLoopback() bool {
 }
 
 func (f *Filters) InterfaceFilter(name string) bool {
-	return f == nil || f.Interfaces == nil || slices.Contains(f.Interfaces, name)
+	return f == nil || f.Interfaces == nil || core.Contains(f.Interfaces, name)
 }
 
 func (f *Filters) IPFilter(ip net.IP) bool {

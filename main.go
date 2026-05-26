@@ -1,8 +1,6 @@
 package main
 
 import (
-	"slices"
-
 	"github.com/AlexxIT/go2rtc/internal/alsa"
 	"github.com/AlexxIT/go2rtc/internal/api"
 	"github.com/AlexxIT/go2rtc/internal/api/ws"
@@ -50,6 +48,15 @@ import (
 	"github.com/AlexxIT/go2rtc/internal/yandex"
 	"github.com/AlexxIT/go2rtc/pkg/shell"
 )
+
+func contains(slice []string, item string) bool {
+	for _, s := range slice {
+		if s == item {
+			return true
+		}
+	}
+	return false
+}
 
 func main() {
 	// version will be set later from -buildvcs info, this used only as fallback
@@ -116,7 +123,7 @@ func main() {
 	}
 
 	for _, m := range modules {
-		if app.Modules == nil || m.name == "" || slices.Contains(app.Modules, m.name) {
+		if app.Modules == nil || m.name == "" || contains(app.Modules, m.name) {
 			m.init()
 		}
 	}

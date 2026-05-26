@@ -11,7 +11,6 @@ import (
 	"net"
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"sync"
 
@@ -154,8 +153,8 @@ func (s *server) AddConn(v any) {
 func (s *server) DelConn(v any) {
 	log.Trace().Str("stream", s.stream).Msgf("[homekit] del conn %s", logger{v})
 	s.mu.Lock()
-	if i := slices.Index(s.conns, v); i >= 0 {
-		s.conns = slices.Delete(s.conns, i, i+1)
+	if i := core.Index(s.conns, v); i >= 0 {
+		s.conns = append(s.conns[:i], s.conns[i+1:]...)
 	}
 	s.mu.Unlock()
 }
