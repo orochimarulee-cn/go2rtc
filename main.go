@@ -21,6 +21,7 @@ import (
 	"github.com/AlexxIT/go2rtc/internal/mjpeg"
 	"github.com/AlexxIT/go2rtc/internal/mp4"
 	"github.com/AlexxIT/go2rtc/internal/mpegts"
+	"github.com/AlexxIT/go2rtc/internal/record"
 	"github.com/AlexxIT/go2rtc/internal/nest"
 	"github.com/AlexxIT/go2rtc/internal/ngrok"
 	"github.com/AlexxIT/go2rtc/internal/onvif"
@@ -57,6 +58,9 @@ func main() {
 	mp4.Init()   // MP4 API
 	hls.Init()   // HLS API
 	mjpeg.Init() // MJPEG API
+
+	record.Init("./videos")
+	record.InitAPI()
 
 	// 4. Other sources and servers
 
